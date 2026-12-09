@@ -22,13 +22,22 @@ export type Decisao =
   | { situacao: "confirmada" | "liberada" }
   | { situacao: "reocupada"; filaId: string };
 
-async function chamar<T>(caminho: string, opcoes?: RequestInit): Promise<T> {
+const esperar = (ms: number) => new Promise((pronto) => setTimeout(pronto, ms));
+
+async function chamar<T>(caminho: string, opcoes?: RequestInit, tentativas = opcoes ? 1 : 8): Promise<T> {
   const resposta = await fetch(`/api${caminho}`, opcoes);
-  if (!resposta.ok) {
-    const corpo = await resposta.json().catch(() => null);
-    throw new Error(corpo?.erro ?? "A API não respondeu. Ela está rodando?");
+  if (resposta.status === 204) return undefined as T;
+
+  const corpo = await resposta.json().catch(() => null);
+  if (resposta.ok) return corpo;
+  if (corpo?.erro) throw new Error(corpo.erro);
+
+  // Sem mensagem nossa, a API ainda está ligando. Leitura pode tentar de novo.
+  if (tentativas > 1) {
+    await esperar(1000);
+    return chamar<T>(caminho, opcoes, tentativas - 1);
   }
-  return resposta.status === 204 ? (undefined as T) : resposta.json();
+  throw new Error("A API não respondeu. Ela está rodando?");
 }
 
 export function buscarVagas(especialidade: string, limite: number) {
