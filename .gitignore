@@ -1,0 +1,7 @@
+# ambiente virtual e cache do Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# tudo aqui dentro é gerado por script
+dados/
