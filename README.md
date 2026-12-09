@@ -4,6 +4,8 @@ Quando um paciente falta à consulta com especialista, a vaga se perde e a fila 
 
 > **Os dados são todos fictícios.** Um script inventa os pacientes, as unidades e a agenda.
 
+![Painel com a lista de vagas em risco e as sugestões de encaixe](docs/painel.png)
+
 ## Por que fiz
 
 Já trabalhei com indicadores de absenteísmo. A gente montava o painel, via quantas vagas tinham sido perdidas e parava aí. Era bom para enxergar o problema, mas não resolvia nada.
@@ -34,22 +36,42 @@ Com dados fictícios, sim. Treinei com os primeiros 80% do histórico e testei n
 
 Só que as faltas da base também saíram de regras inventadas, então esse número não diz como o modelo iria numa secretaria de verdade. Para isso, só testando com dado real.
 
+## Como foi feito
+
+| Parte | Ferramentas | O que faz |
+|---|---|---|
+| `vaga_perdida/` | Python, pandas, scikit-learn | gera os dados, treina o modelo e grava o risco de cada consulta |
+| `banco/` | PostgreSQL | guarda tudo e define, em SQL, quem pode ocupar cada vaga |
+| `api/` | Node.js, TypeScript, Express | entrega os dados para a tela e registra as decisões |
+| `web/` | React, TypeScript, Vite | é a tela que a equipe usa |
+
+A regra de encaixe fica no banco, numa view. Se duas pessoas da equipe tentarem encaixar o mesmo paciente em vagas diferentes ao mesmo tempo, o PostgreSQL deixa passar só uma.
+
 ## Como rodar
 
-Testei com Python 3.14 no Windows. No PowerShell:
+Testei no Windows com Python 3.14, Node.js 24 e PostgreSQL 18.
+
+1. Crie um banco chamado `vagas_perdidas`.
+2. Copie o `.env.example` para `.env` e preencha a senha.
+3. No PowerShell, instale tudo e gere os dados:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m streamlit run app.py
+npm.cmd install
+.\.venv\Scripts\python -m vaga_perdida.gerar_dados
+.\.venv\Scripts\python -m vaga_perdida.modelo
 ```
 
-Na primeira vez, o painel cria os dados sozinho. Depois disso, dá para ver os números do modelo e rodar os testes:
+4. Ligue a API e a tela, e abra http://localhost:5173:
 
 ```powershell
-.\.venv\Scripts\python -m vaga_perdida.modelo
-.\.venv\Scripts\python -m pytest
+npm.cmd run dev
 ```
+
+Os testes da API rodam com `npm.cmd test`, num schema separado, sem mexer nos dados do painel.
+
+A agenda cobre os próximos cinco dias úteis. Quando ela vencer, rode de novo os dois comandos do Python. Isso apaga as decisões anteriores.
 
 ## O que falta
 
