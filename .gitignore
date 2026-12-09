@@ -5,3 +5,10 @@ __pycache__/
 
 # tudo aqui dentro é gerado por script
 dados/
+
+# senhas do banco
+.env
+
+# Node
+node_modules/
+dist/
