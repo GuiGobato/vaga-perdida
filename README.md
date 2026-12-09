@@ -12,7 +12,7 @@ Já trabalhei com indicadores de absenteísmo. A gente montava o painel, via qua
 
 Fiquei com vontade de testar o contrário: olhar para a consulta que ainda vai acontecer, enquanto dá tempo de ligar para alguém.
 
-E não é pouca vaga. Um estudo na Região Metropolitana do Espírito Santo encontrou 38,6% de faltas nas consultas especializadas entre 2014 e 2016 ([Beltrame et al., 2019](https://www.scielo.br/j/sdeb/a/BYJbCp6ZBz9NCynKt3h3X3J/)).
+E não é pouca vaga. Na rede estadual de São Paulo, a fila por consultas chegou a 1,65 milhão de pedidos em junho de 2026. No mesmo semestre, 21,6% dos pacientes agendados faltaram, em média, nas dez especialidades mais procuradas ([TCE-SP, 2026](https://www.tce.sp.gov.br/6524-fila-por-consultas-sus-estadual-sobe-28-sp-e-chega-165-milhao-pedidos-aponta-tce)).
 
 ## Como funciona
 
