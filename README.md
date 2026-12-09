@@ -1,38 +1,42 @@
 # Vaga Perdida
 
-Protótipo que aponta quais consultas especializadas têm mais risco de falta e, quando uma vaga é liberada, sugere quem da fila pode ocupá-la.
+Quando um paciente falta à consulta com especialista, a vaga se perde e a fila continua do mesmo tamanho. Este protótipo tenta agir antes: mostra quais consultas têm mais risco de falta e, se a vaga for liberada, sugere quem da fila pode entrar no lugar.
 
-> **Todos os dados são fictícios**, gerados por script. Não há paciente, unidade ou agenda real aqui, e os números servem só para demonstração.
+> **Os dados são todos fictícios.** Um script inventa os pacientes, as unidades e a agenda.
 
 ## Por que fiz
 
-Já trabalhei com indicadores de absenteísmo. O painel mostrava quantas vagas tinham sido perdidas, mas não ajudava ninguém a recuperar a próxima. Quis testar o passo seguinte: olhar para a agenda que ainda não aconteceu e dar à equipe algo para fazer.
+Já trabalhei com indicadores de absenteísmo. A gente montava o painel, via quantas vagas tinham sido perdidas e parava aí. Era bom para enxergar o problema, mas não resolvia nada.
 
-O problema é grande. Na Região Metropolitana do Espírito Santo, entre 2014 e 2016, 38,6% das consultas especializadas agendadas terminaram em falta ([Beltrame et al., 2019](https://www.scielo.br/j/sdeb/a/BYJbCp6ZBz9NCynKt3h3X3J/)).
+Fiquei com vontade de testar o contrário: olhar para a consulta que ainda vai acontecer, enquanto dá tempo de ligar para alguém.
+
+E não é pouca vaga. Um estudo na Região Metropolitana do Espírito Santo encontrou 38,6% de faltas nas consultas especializadas entre 2014 e 2016 ([Beltrame et al., 2019](https://www.scielo.br/j/sdeb/a/BYJbCp6ZBz9NCynKt3h3X3J/)).
 
 ## Como funciona
 
-1. O modelo calcula o risco de falta de cada consulta dos próximos dias.
-2. A equipe informa quantas ligações consegue fazer, e o painel lista as consultas de maior risco.
-3. Alguém liga. Se o paciente confirma, a vaga continua dele.
-4. Se ele não vai, o painel sugere até cinco pessoas da fila.
-5. A equipe confere o protocolo, fala com o paciente e confirma o encaixe.
+1. O modelo dá um risco de falta para cada consulta dos próximos dias.
+2. A equipe diz quantas ligações consegue fazer, e o painel mostra por quem começar.
+3. Alguém liga. Se o paciente confirmar, a vaga continua com ele.
+4. Se ele não puder ir, aparecem até cinco pessoas da fila que podem ocupar o horário.
+5. A equipe confere o protocolo, fala com a pessoa e confirma o encaixe.
 
-## Decisões do projeto
+## O que eu não quis que ele fizesse
 
-- **Risco alto não cancela consulta.** Ele só define para quem ligar primeiro. Muitas vezes quem falta mora longe ou esperou demais, e tirar a vaga dessa pessoa pioraria o problema.
-- **O modelo não escolhe quem entra.** A sugestão segue a prioridade da regulação e, dentro dela, o tempo de espera.
-- **Regressão logística.** É simples e dá para explicar o peso de cada variável.
+**Cancelar consulta sozinho.** O risco só diz para quem ligar primeiro. Quem mora longe ou esperou meses pode ter um risco alto, e perder a vaga por causa disso seria injusto.
 
-## Resultado
+**Escolher paciente com IA.** Quem entra na vaga é definido por regra: primeiro a prioridade da regulação, depois o tempo de espera. E a palavra final é da equipe.
 
-Treinei com os primeiros 80% do histórico e testei no restante. Ligando só para os 20% de maior risco, a equipe alcançaria cerca de 35% das faltas (AUC 0,70). Com ligações ao acaso, seriam 20%.
+Também preferi uma regressão logística a um modelo mais complicado, porque dá para explicar o peso de cada informação no resultado.
 
-Como a base é sintética, isso mostra que o fluxo funciona, não que o modelo acertaria em uma secretaria de verdade.
+## Funcionou?
+
+Com dados fictícios, sim. Treinei com os primeiros 80% do histórico e testei no resto. Se a equipe ligasse só para os 20% com maior risco, chegaria a uns 35% das faltas. Ligando ao acaso, chegaria a 20%. A AUC ficou em 0,70.
+
+Só que as faltas da base também saíram de regras inventadas, então esse número não diz como o modelo iria numa secretaria de verdade. Para isso, só testando com dado real.
 
 ## Como rodar
 
-Testado com Python 3.14 no Windows. No PowerShell:
+Testei com Python 3.14 no Windows. No PowerShell:
 
 ```powershell
 py -m venv .venv
@@ -40,15 +44,17 @@ py -m venv .venv
 .\.venv\Scripts\python -m streamlit run app.py
 ```
 
-Os dados são criados na primeira execução. Para ver a avaliação do modelo e rodar os testes:
+Na primeira vez, o painel cria os dados sozinho. Depois disso, dá para ver os números do modelo e rodar os testes:
 
 ```powershell
 .\.venv\Scripts\python -m vaga_perdida.modelo
 .\.venv\Scripts\python -m pytest
 ```
 
-## O que falta para uso real
+## O que falta
 
-- Treinar e avaliar com dados reais anonimizados, seguindo a LGPD.
-- Verificar se o modelo erra mais com algum grupo de pacientes.
-- Integrar com o sistema de regulação e registrar quem tomou cada decisão.
+Para sair do protótipo, eu começaria por aqui:
+
+- treinar com dados reais anonimizados, respeitando a LGPD;
+- ver se o modelo erra mais com algum grupo de pacientes;
+- conectar com o sistema de regulação e guardar quem tomou cada decisão.
