@@ -32,7 +32,7 @@ Como a base é sintética, isso mostra que o fluxo funciona, não que o modelo a
 
 ## Como rodar
 
-Precisa de Python 3.12 ou mais novo. No PowerShell:
+Testado com Python 3.14 no Windows. No PowerShell:
 
 ```powershell
 py -m venv .venv

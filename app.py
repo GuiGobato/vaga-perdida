@@ -68,9 +68,9 @@ topo = agenda.nlargest(capacidade, "risco")
 tratadas = agenda[agenda["situacao"] != "A contatar"]
 lista = agenda.loc[topo.index.union(tratadas.index)].sort_values("risco", ascending=False)
 
-confirmadas = (lista["situacao"] == "Presença confirmada").sum()
-abertas = (lista["situacao"] == "Vaga liberada").sum()
-reocupadas = (lista["situacao"] == "Vaga reocupada").sum()
+confirmadas = (lista["situacao"] == "Confirmada").sum()
+abertas = (lista["situacao"] == "Liberada").sum()
+reocupadas = (lista["situacao"] == "Reocupada").sum()
 liberadas = abertas + reocupadas
 
 k1, k2, k3, k4 = st.columns(4)
@@ -122,13 +122,13 @@ with direita:
             st.write("Ligue para o paciente. O risco sozinho não tira a vaga de ninguém.")
             b1, b2 = st.columns(2)
             if b1.button("Paciente confirmou", width="stretch"):
-                salvar_decisao(vaga["vaga_id"], "Presença confirmada")
+                salvar_decisao(vaga["vaga_id"], "Confirmada")
                 st.rerun()
             if b2.button("Paciente não vai", width="stretch"):
-                salvar_decisao(vaga["vaga_id"], "Vaga liberada")
+                salvar_decisao(vaga["vaga_id"], "Liberada")
                 st.rerun()
 
-        elif vaga["situacao"] == "Vaga liberada":
+        elif vaga["situacao"] == "Liberada":
             candidatos = sugerir(vaga, fila, ja_encaixados=decisoes["encaixado"])
             if candidatos.empty:
                 st.warning("Ninguém da fila é compatível com esta vaga.")
@@ -144,10 +144,10 @@ with direita:
                 conferido = st.checkbox("Conferi o protocolo e o paciente aceitou",
                                         key=f"ok-{vaga['vaga_id']}-{escolhido}")
                 if st.button("Confirmar encaixe", type="primary", disabled=not conferido):
-                    salvar_decisao(vaga["vaga_id"], "Vaga reocupada", escolhido)
+                    salvar_decisao(vaga["vaga_id"], "Reocupada", escolhido)
                     st.rerun()
 
-        elif vaga["situacao"] == "Vaga reocupada":
+        elif vaga["situacao"] == "Reocupada":
             st.success(f"Vaga reocupada por {vaga['encaixado']}.")
         else:
             st.success("Presença confirmada.")
